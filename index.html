@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sorteio 1 a 10</title>
+    <title>Sorteio Baba Veteranos</title>
     <style>
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
@@ -13,19 +13,38 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            justify-content: center;
             min-height: 100vh;
         }
 
-        /* Contagem Regressiva */
-        #countdown-container {
+        .titulo-evento {
+            background-color: #2c3e50;
+            color: #ffffff;
+            width: 100%;
+            padding: 15px 0;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            font-size: 20px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        #tela-inicial {
             display: flex;
             flex-direction: column;
             align-items: center;
+            justify-content: center;
+            margin-top: 50px;
+        }
+
+        #countdown-container {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            margin-top: 80px;
         }
 
         .label-sorteando {
-            font-size: 22px;
+            font-size: 20px;
             color: #7f8c8d;
             text-transform: uppercase;
             letter-spacing: 2px;
@@ -38,12 +57,13 @@
             color: #3498db;
         }
 
-        /* Tabela de Resultados */
         #resultado-container {
             display: none;
             width: 90%;
             max-width: 400px;
             animation: fadeIn 0.5s ease-out;
+            padding-bottom: 50px;
+            margin-top: 20px;
         }
 
         @keyframes fadeIn {
@@ -79,29 +99,48 @@
             font-size: 20px;
         }
 
-        button {
-            margin-top: 25px;
+        .btn {
             background-color: #2ecc71;
             color: white;
             border: none;
-            padding: 15px 40px;
+            padding: 18px 45px;
             border-radius: 50px;
-            font-size: 18px;
+            font-size: 20px;
             font-weight: bold;
             cursor: pointer;
             box-shadow: 0 4px 15px rgba(46, 204, 113, 0.3);
+            transition: transform 0.2s;
+        }
+
+        .btn:active { transform: scale(0.95); }
+
+        .btn-reset {
+            background-color: #e67e22;
+            margin-top: 25px;
         }
     </style>
 </head>
 <body>
 
+    <div class="titulo-evento">
+        Baba Veteranos 2026 - Caém-BA
+    </div>
+
+    <!-- 1. TELA INICIAL -->
+    <div id="tela-inicial">
+        <p style="color: #7f8c8d; margin-bottom: 25px;">Clique abaixo para começar</p>
+        <button class="btn" onclick="iniciarFluxo()">INICIAR SORTEIO</button>
+    </div>
+
+    <!-- 2. TELA DE CONTAGEM -->
     <div id="countdown-container">
         <div class="label-sorteando">Sorteando...</div>
         <div id="num-countdown">3</div>
     </div>
 
+    <!-- 3. TELA DE RESULTADO -->
     <div id="resultado-container">
-        <h2 style="color: #2c3e50;">Números Sorteados</h2>
+        <h2 style="color: #2c3e50;">ATLETAS QUE SAEM NO 2º TEMPO</h2>
         <table>
             <thead>
                 <tr>
@@ -111,16 +150,26 @@
             </thead>
             <tbody id="tabela-corpo"></tbody>
         </table>
-        <button onclick="window.location.reload()">Sortear Novamente</button>
+        <button class="btn btn-reset" onclick="iniciarFluxo()">NOVO SORTEIO</button>
     </div>
 
     <script>
+        const telaInicial = document.getElementById('tela-inicial');
         const containerContagem = document.getElementById('countdown-container');
         const numContagem = document.getElementById('num-countdown');
         const containerResultado = document.getElementById('resultado-container');
         const tabelaCorpo = document.getElementById('tabela-corpo');
 
-        function iniciar() {
+        function iniciarFluxo() {
+            // Esconde as outras telas e limpa a tabela para o novo sorteio
+            telaInicial.style.display = 'none';
+            containerResultado.style.display = 'none';
+            tabelaCorpo.innerHTML = ""; // Limpa os resultados anteriores
+            
+            // Reinicia o número da contagem para 3 e mostra o container
+            numContagem.innerText = "3";
+            containerContagem.style.display = 'flex';
+            
             let tempo = 3;
             const intervalo = setInterval(() => {
                 tempo--;
@@ -137,25 +186,21 @@
             containerContagem.style.display = 'none';
             containerResultado.style.display = 'block';
 
-            // Criar array de 1 a 10
             let numeros = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 
-            // Embaralhar (Algoritmo Fisher-Yates) para garantir aleatoriedade sem repetição
+            // Embaralhar (Fisher-Yates)
             for (let i = numeros.length - 1; i > 0; i--) {
                 const j = Math.floor(Math.random() * (i + 1));
                 [numeros[i], numeros[j]] = [numeros[j], numeros[i]];
             }
 
-            // Preencher a tabela
             numeros.forEach((num, index) => {
                 const row = tabelaCorpo.insertRow();
-                row.insertCell(0).innerText = `${index + 1}º número`;
+                row.insertCell(0).innerText = `${index + 1}º sorteado`;
                 const cellNum = row.insertCell(1);
                 cellNum.innerHTML = `<span class="numero-sorteado">${num}</span>`;
             });
         }
-
-        window.onload = iniciar;
     </script>
 </body>
 </html>
